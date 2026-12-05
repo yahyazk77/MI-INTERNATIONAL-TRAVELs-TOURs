@@ -1,26 +1,287 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-playfair);
+
+  --color-brand: #0b6b4f;
+  --color-brand-dark: #063d2d;
+  --color-brand-deep: #042a1f;
+  --color-brand-light: #e9f5ef;
+  --color-brand-mist: #f4faf7;
+  --color-ink: #132019;
+  --color-muted: #66736c;
+  --color-line: #e2ebe5;
+  --color-gold: #c6a15b;
+  --color-gold-deep: #7a5b1f;
+  --color-cream: #f8f6f0;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #132019;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  border-color: var(--color-line);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: #0b6b4f;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid #0b6b4f;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /*
+   * Horizontal chip/filter rails.
+   * The rail scrolls horizontally on narrow screens instead of clipping, and
+   * ends with a soft fade so it is obvious that more options exist. A subtle
+   * scrollbar is kept on pointer devices where it is easy to use.
+   */
+  .chip-rail {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.25rem;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chip-rail > * {
+    scroll-snap-align: start;
+  }
+
+  .chip-rail::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .chip-rail::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-brand) 28%, transparent);
+  }
+
+  .chip-rail::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .chip-rail {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-brand) 28%, transparent) transparent;
+  }
+
+  /*
+   * Wide data tables.
+   * The table keeps comfortable column widths on small screens, but the wrapper
+   * scrolls horizontally with a visible thin scrollbar so no column is silently
+   * clipped by the surrounding card.
+   */
+  .table-rail {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-brand) 24%, transparent) transparent;
+  }
+
+  .table-rail::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .table-rail::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-brand) 24%, transparent);
+  }
+
+  .table-rail::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .field-input {
+    width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    padding: 0.8rem 1rem;
+    font-size: 0.925rem;
+    color: var(--color-ink);
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .field-input::placeholder {
+    color: #9aa6a0;
+  }
+
+  .field-input:hover {
+    border-color: #cbd9d1;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: #0b6b4f;
+    box-shadow: 0 0 0 4px rgba(11, 107, 79, 0.1);
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-color: #dc8b8b;
+    background: #fffafa;
+  }
+
+  .surface-card {
+    border: 1px solid var(--color-line);
+    border-radius: 1.35rem;
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px rgba(6, 61, 45, 0.03),
+      0 18px 40px -28px rgba(6, 61, 45, 0.22);
+  }
+
+  .prose-copy p + p {
+    margin-top: 1rem;
+  }
+
+  .prose-copy a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-soft-in {
+  animation: soft-in 500ms ease both;
+}
+
+.animate-scale-in {
+  animation: scale-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-100 {
+  animation-delay: 100ms;
+}
+
+.delay-200 {
+  animation-delay: 200ms;
+}
+
+.delay-300 {
+  animation-delay: 300ms;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MI International Travels And Tours — Demo Frontend
 
-## Getting Started
+A premium Umrah travel agency frontend built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS 4**, **React Hook Form**, **Zod**, and **Lucide React**.
 
-First, run the development server:
+> **Demonstration only.** Authentication is mocked, and packages, prices, dates, hotels, reviews and availability are sample data. Nothing is sent to a real agency, no payment is collected, and CNIC/passport values are never persisted.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint     # eslint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Demo accounts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role     | Email             | Password   |
+| -------- | ----------------- | ---------- |
+| Admin    | `admin@gmail.com` | `password` |
+| Customer | `client@gmail.com`| `password` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Both accounts are also available as one-click fill buttons on the sign-in page. Signup creates a customer account that exists for the current browser session only.
 
-## Learn More
+## Routes
 
-To learn more about Next.js, take a look at the following resources:
+**Public** — `/`, `/about`, `/gallery`, `/contact`, `/login`, `/signup`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Customer portal** (requires the customer role) — `/portal`, `/portal/packages`, `/portal/packages/[id]`, `/portal/book/[id]`, `/portal/bookings`, `/portal/profile`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Admin** (requires the admin role) — `/admin`, `/admin/packages`, `/admin/packages/new`, `/admin/packages/[id]/edit`, `/admin/bookings`, `/admin/customers`
 
-## Deploy on Vercel
+## How the demo store works
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Session:** only a non-sensitive `AuthUser` is stored under `mi_demo_session_v1`. Demo passwords live in `src/lib/services/auth-service.ts` and are never written to storage.
+- **Packages, bookings, customers:** persisted in `localStorage` and shared across the app through `DataProvider`.
+- **Sensitive documents:** `createBooking` keeps CNIC/passport in memory, and `toPersistedBooking` strips them before anything reaches storage. Admin screens never read or display them.
+- **Cross-tab sync:** `storage` events refresh the demo store in other tabs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Admin package edits and new packages appear in the customer portal immediately. Booking status changes made by the admin are visible to the customer in their portal.
+
+## Project structure
+
+```
+src/
+  app/
+    (public)/      marketing pages + public layout
+    (auth)/        login and signup
+    portal/        customer portal (client components)
+    admin/         admin dashboard (client components)
+  components/      UI, layout, package, booking, admin, gallery, auth
+  lib/
+    data/          seed packages, bookings, customers, gallery
+    services/      auth, package, booking, storage (backend-swap ready)
+    providers/     AuthProvider, DataProvider
+    store/         external store bridging localStorage into React
+    hooks/         client-only helpers
+    types.ts       domain models
+    constants.ts   site + contact + navigation constants
+```
+
+`src/lib/services/*` is deliberately free of React so it can be replaced with API or database calls later.
+
+## Notes for a real launch
+
+- Replace placeholder contact details in `src/lib/constants.ts`.
+- Set `NEXT_PUBLIC_SITE_URL` to the production domain for metadata, sitemap and robots.
+- Replace `auth-service.ts` with a real authentication provider and move all data to a backend; the demo route guard is presentation only.
+- Swap demo photography and verify licensing before publishing.
